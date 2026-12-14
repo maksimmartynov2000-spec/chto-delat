@@ -50,8 +50,13 @@ def clean(t):
     t = re.sub(r'</?div[^>]*>', '', t)
     t = re.sub(r'</?(center|small|big|span|poem|i|b|sup|sub)[^>]*>', '', t)
     t = re.sub(r'<br\s*/?>', '\n', t)
-    t = re.sub(r'\{\{(?:выступ|indent|Вставка|razr|разрядка|sc|smaller|larger|nobr|nowrap)\|([^{}]*)\}\}', r'\1', t, flags=re.I)
-    t = re.sub(r'\{\{[^{}]*\}\}', '', t)
+    # шаблоны, внутри которых текст романа, — оставить текст: иностранные фразы, стихи и песни, подписи и даты писем
+    for _ in range(3):  # шаблоны бывают вложенными
+        t = re.sub(r'\{\{lang(?:-[a-z]+|\|[a-z]+)\|([^{}]*)\}\}', r'\1', t, flags=re.I)
+        t = re.sub(r'\{\{poemx1\|([^{}|]*)\|([^{}|]*)(?:\|([^{}|]*))?\}\}', lambda m: '\n'.join(x.strip('\n') for x in m.groups() if x and x.strip()), t, flags=re.I)
+        t = re.sub(r'\{\{(?:выступ|indent|Вставка|razr|разрядка|sc|smaller|larger|nobr|nowrap|right|left|center)\|(?:\d+(?:em)?\|)?([^{}]*)\}\}', r'\1', t, flags=re.I)
+    for _ in range(3):
+        t = re.sub(r'\{\{[^{}]*\}\}', '', t)
     t = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', t)
     t = re.sub(r"'''?", '', t)
     t = t.replace('&nbsp;', ' ')

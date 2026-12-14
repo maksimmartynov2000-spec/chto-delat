@@ -135,7 +135,7 @@ function viewHome() {
       if (s.uA) line += ` · верных ответов ${s.uR}&nbsp;из&nbsp;${s.uA}`;
     }
     const main = !started ? 'Начать' : s.done ? 'Читать снова' : 'Продолжить';
-    const res = s.uA || s.done ? `<button type="button" class="btn ghost" data-a="res" data-ver="${v.id}">Итог</button>` : '';
+    const res = started ? `<button type="button" class="btn ghost" data-a="res" data-ver="${v.id}">Итог</button>` : '';
     return `<article class="card ver" data-ver="${v.id}">
       <div class="ver-h"><h2>${esc(v.name)}</h2><span class="meta">${meta}</span></div>
       <p class="ver-d">${esc(v.desc)}</p>
@@ -348,6 +348,9 @@ function restorePos() {
   const p = store.get('pos:' + UI.ver, null);
   const v = VER[UI.ver], c = v.chapters[v.chIdx[UI.ch]];
   let el = p && p.ch === UI.ch ? document.getElementById('t' + p.k) : null;
+  // вопрос без ответа выше места чтения (например, после правки текста вопроса) — показать его: без ответа дальше не пускает
+  const pq = pending(v, c), qe = pq && document.getElementById('q-' + pq.id);
+  if (qe && (!el || (el.compareDocumentPosition(qe) & Node.DOCUMENT_POSITION_PRECEDING))) el = qe;
   if (!el) {
     const r = rev(v, c), from = lastStop(c, r);
     el = from > 0 ? document.getElementById('t' + (c.start + from + 1)) : null;
