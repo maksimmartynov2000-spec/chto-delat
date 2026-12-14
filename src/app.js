@@ -233,21 +233,25 @@ function viewEnd() {
   const v = VER[UI.ver], s = stats(v), m = mistakes(v);
   let body = '';
   if (s.uA) {
-    body += `<div class="score">${s.uR}&nbsp;из&nbsp;${s.uA}</div><p class="sub2">верных ответов с первого раза${s.uA < s.uT ? ` · отвечено ${s.uA} из ${s.uT}` : ''}</p>`;
+    body += `<div class="score">${s.uR}&nbsp;из&nbsp;${s.uA}</div><p class="sub2">верных ответов с первого раза${s.uA < s.uT ? ` · отвечено ${s.uA}&nbsp;из&nbsp;${s.uT}` : ''}</p>`;
   } else body += '<p>Пока нет ответов на вопросы — они встретятся по ходу чтения.</p>';
-  if (s.nA) body += `<p class="sub2">Угадали, что будет дальше: ${s.nR} из ${s.nA}</p>`;
-  if (m.length) {
-    body += '<p style="margin-top:16px"><b>Ошибки.</b> Повторите их, пока не будет ни одной.</p>'
-      + m.map(({ q, c }) => `<div class="err"><b>${esc(q.text)}</b><span class="ok">${esc(q.opts[0])}</span><small>${esc(CHI[c.id].short)}</small></div>`).join('');
-  } else if (s.uA) body += '<p style="margin-top:14px">Ошибок нет.</p>';
+  if (s.nA) body += `<p class="sub2">Угадали, что будет дальше: ${s.nR}&nbsp;из&nbsp;${s.nA}</p>`;
+  if (!m.length && s.uA) body += '<p style="margin-top:14px">Ошибок нет.</p>';
+  // главные кнопки — сразу под счётом, список ошибок — ниже (их может быть несколько десятков)
+  const main = [
+    m.length ? `<button type="button" class="btn wide" data-a="review">Повторить ошибки (${m.length})</button>` : '',
+    !s.done ? `<button type="button" class="btn wide${m.length ? ' sec' : ''}" data-a="open" data-ver="${v.id}">Продолжить чтение</button>` : '',
+  ].join('');
+  const list = m.length ? '<p style="margin-top:22px"><b>Ошибки.</b> Повторите их, пока не будет ни одной.</p>'
+    + m.map(({ q, c }) => `<div class="err"><b>${esc(q.text)}</b><span class="ok">${esc(q.opts[0])}</span><small>${esc(CHI[c.id].short)}</small></div>`).join('') : '';
   app.innerHTML = `${bar(v, 'Итог')}
     <div class="wrap"><section class="card res" style="margin-top:20px">
       <div class="top-line"><span>Прочитано ${s.read}&nbsp;из&nbsp;${v.total}</span><span>${s.done ? 'весь роман' : ''}</span></div>
       <div class="prog big"><i style="width:${((s.read / v.total) * 100).toFixed(1)}%"></i></div>
       <h2>Итог</h2>${body}
+      ${main ? `<div class="stack">${main}</div>` : ''}
+      ${list}
       <div class="stack">
-        ${m.length ? `<button type="button" class="btn wide" data-a="review">Повторить ошибки (${m.length})</button>` : ''}
-        ${!s.done ? `<button type="button" class="btn wide${m.length ? ' sec' : ''}" data-a="open" data-ver="${v.id}">Продолжить чтение</button>` : ''}
         <button type="button" class="btn wide sec" data-a="reset">Начать «${esc(v.name)}» заново</button>
         <button type="button" class="btn wide ghost" data-a="home">На главную</button>
       </div>
