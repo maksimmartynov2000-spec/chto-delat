@@ -270,6 +270,30 @@ def check_quotes(where, text, secs, errs, warns):
                 warns.append((where, f'цитата найдена не в разделе тезиса, а в {r.split(":")[1]}: {{' + frag.strip()[:50] + '}'))
 
 
+STOP = set('''и в во не на но по за из от до об о у к с со же ли бы что как так это его её ее их он она они оно мы вы я ты
+был была было были быть то а да или для при без над под про через чтобы который которая которое которые свой своя своё
+свои себя себе ему ей им ним ней нему них тот та те этот эта эти весь вся всё все уже ещё еще очень только даже потом
+тогда когда если чем там тут где куда почему зачем какой какая какое какие кто кого кому чего'''.split())
+LEAK = 0.6           # доля слов верного варианта, которые есть в тезисе текущего куска, — замечание
+
+
+def stems(text):
+    """Грубые основы значимых слов: первые 5 букв."""
+    return {w[:5] for w in norm(text).split() if len(w) > 2 and w not in STOP}
+
+
+def leak(q, chunk):
+    """Тезис текущего куска, на который по словам похож верный вариант: (доля, тезис) или None."""
+    so = stems(q.opts[0]) if q.opts else set()
+    best = None
+    for t in chunk:
+        common = so & stems(t.text)
+        r = len(common) / len(so) if so else 0
+        if len(common) >= min(2, len(so)) and r >= LEAK and (best is None or r > best[0]):
+            best = (r, t)
+    return best
+
+
 def check_file(path, expect=None, quiet=False):
     theses, qs, errs = parse(path)
     warns = []
@@ -294,7 +318,7 @@ def check_file(path, expect=None, quiet=False):
         check_text(w, t.text, errs, warns)
         check_quotes(w, t.text, t.secs, errs, warns)
     # вопросы
-    last_after = -10
+    last_after, prev_after = -10, 0
     for k, q in enumerate(qs, 1):
         w = f'стр. {q.line}, вопрос {k}'
         if not q.text.endswith('?'):
@@ -317,6 +341,12 @@ def check_file(path, expect=None, quiet=False):
         if q.after == 0:
             errs.append((w, 'вопрос до первого тезиса'))
         last_after = q.after
+        if q.kind == 'u':
+            hit = leak(q, theses[prev_after:q.after])
+            if hit:
+                warns.append((w, f'верный вариант похож на тезис этого же куска (стр. {hit[1].line}) — '
+                                 'ответ, возможно, виден прямо над вопросом'))
+        prev_after = q.after
         lens = [len(o) for o in q.opts]
         if q.opts and lens[0] > 1.8 * max(lens[1:] or [1]) and lens[0] > 30:
             warns.append((w, 'верный вариант заметно длиннее неверных — угадывается по длине'))
