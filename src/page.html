@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="app-build" content="dev">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Что делать?">
+<meta name="application-name" content="Что делать?">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Что делать? — роман в тезисах</title>
+<!--
+  «Что делать?» Н. Г. Чернышевского — пересказ романа в трёх версиях (50, 150 и 500 тезисов) с вопросами.
+  Этот файл собран из исходников в src/ командой python3 tools/build.py — руками его не править.
+  Метка сборки (app-build) должна оставаться в самом начале файла: её ставит tools/stamp.py,
+  а приложение сравнивает её со свежим index.html на сайте и обновляется само.
+-->
+<script>try{var t=JSON.parse(localStorage.getItem('chd:theme')||'"auto"');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var z=JSON.parse(localStorage.getItem('chd:size')||'1');if(z===0||z===2)document.documentElement.dataset.size=String(z)}catch(e){}</script>
+<style>
+/*@CSS@*/
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="veil" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*@DATA@*/
+/*@JS@*/
+</script>
+</body>
+</html>
