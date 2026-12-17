@@ -480,7 +480,7 @@ const UPD_ON = !!BUILD && BUILD !== 'dev' && /^https?:$/.test(location.protocol)
 const UPD_KEY = KEY + 'upd';
 let updNew = null, updAt = 0, updBusy = false, updGoing = false;
 
-window.appBusy = () => !!UI.sheet || UI.view === 'read' || UI.view === 'review';
+window.appBusy = () => splash.on() || !!UI.sheet || UI.view === 'read' || UI.view === 'review';
 function isBusy() {
   const a = document.activeElement;
   if (a && (a.matches('input, textarea, select') || a.isContentEditable)) return true;

@@ -115,6 +115,9 @@ async function readThrough(page, vid, L, w, o) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
+  // заставку проверяет tools/splash-check.js; в остальных проверках она не нужна
+  const newCtx = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(() => { window.__CHD_NOSPLASH = 1; }); return c; };
   put('2026-01-01·aaaaaaaa');
 
   // ---------- данные ----------
@@ -320,6 +323,11 @@ async function readThrough(page, vid, L, w, o) {
     ok(await page.isVisible('.feed .th'), 'без интернета читается');
     await ctx.close();
   }
+
+  // ---------- заставка ----------
+  put('2026-01-01·aaaaaaaa');
+  browser.newContext = newCtx;
+  await require('./splash-check').run(browser, url, ok, WORK);
 
   await browser.close();
   server.close();
