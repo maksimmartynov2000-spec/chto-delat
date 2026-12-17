@@ -4,7 +4,7 @@
 Метки в src/page.html:
   /*@CSS@*/   — src/style.css
   /*@DATA@*/  — const DATA = {...}: главы, три версии (тезисы и вопросы), вопросы к уроку
-  /*@JS@*/    — src/app.js
+  /*@JS@*/    — src/splash.js (заставка) + src/app.js
 
 Перед сборкой каждый файл версии проверяется (tools/content.py): формат, длина, порядок разделов,
 дословность цитат. Число тезисов должно быть ровно 50 / 150 / 500.
@@ -151,6 +151,14 @@ def main() -> int:
         discuss = {k: [typo(x) for x in v] for k, v in d.items()}
     elif not draft:
         problems.append('нет файла src/content/discuss.txt')
+    splash = []
+    sp_path = content_dir() / 'splash.txt'
+    if sp_path.exists():
+        sc, errs = C.parse_splash(str(sp_path))
+        problems += [f'splash.txt: стр. {n}: {m}' for n, m in errs]
+        splash = [{'kicker': x['kicker'], 'text': typo(x['text'])} for x in sc]
+    elif not draft:
+        problems.append('нет файла src/content/splash.txt')
     if problems:
         print('Сборка остановлена — исправьте тексты:')
         for p in problems[:60]:
@@ -160,12 +168,12 @@ def main() -> int:
         return 2
 
     chapters = [{'id': k, 'kicker': CH_VIEW[k][0], 'title': CH_VIEW[k][1], 'short': CH_VIEW[k][2]} for k in C.CHAPTERS]
-    data = {'chapters': chapters, 'versions': versions, 'discuss': discuss}
+    data = {'chapters': chapters, 'versions': versions, 'discuss': discuss, 'splash': splash}
     js_data = 'const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
 
     page = (SRC / 'page.html').read_text(encoding='utf-8')
     css = (SRC / 'style.css').read_text(encoding='utf-8').rstrip()
-    js = (SRC / 'app.js').read_text(encoding='utf-8').rstrip()
+    js = (SRC / 'splash.js').read_text(encoding='utf-8').rstrip() + '\n\n' + (SRC / 'app.js').read_text(encoding='utf-8').rstrip()
     if '</script' in js.lower():
         print('В скрипте есть «</script» — так страницу собирать нельзя')
         return 2

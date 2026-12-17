@@ -108,6 +108,15 @@ def main():
         extra = [k for k in d if k not in DISCUSS_FOR]
         ok(not extra, f'discuss.txt: лишние части {extra}')
 
+    # заставка: 6 сцен, тезисы и цитаты сверены с романом
+    spath = os.path.join(CONTENT, 'splash.txt')
+    if ok(os.path.exists(spath), 'есть файл src/content/splash.txt'):
+        scenes, errs = C.parse_splash(spath)
+        for n, m in errs:
+            ok(False, f'splash.txt: стр. {n}: {m}')
+        ok(len(scenes) == C.SPLASH_N, f'splash.txt: сцен {len(scenes)} (нужно {C.SPLASH_N})')
+        ok(all(C.quotes(sc['text']) for sc in scenes), 'splash.txt: в каждой сцене есть цитата из романа')
+
     print('\nВсё прошло' if not fails else f'\nНе прошло: {fails}')
     return 1 if fails else 0
 

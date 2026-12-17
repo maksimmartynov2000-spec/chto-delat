@@ -294,6 +294,40 @@ def leak(q, chunk):
     return best
 
 
+SPLASH_N = 6
+
+
+def parse_splash(path):
+    """Заставка: строки «[РАЗДЕЛ] надпись | тезис». → (сцены, ошибки [(стр., текст)])."""
+    scenes, errs = [], []
+    with open(path, encoding='utf-8') as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip('\n')
+            if not line.strip() or line.startswith('#'):
+                continue
+            m = re.match(r'^\[([^\]]+)\]\s*([^|]+?)\s*\|\s*(.+)$', line)
+            if not m:
+                errs.append((n, 'не по формату «[РАЗДЕЛ] надпись | тезис»'))
+                continue
+            ref, kicker, text = m.groups()
+            secs = parse_ref(ref)
+            if not secs:
+                errs.append((n, f'нет такого раздела романа: [{ref}]'))
+                continue
+            e, w = [], []
+            check_text(n, text, e, w)
+            check_quotes(n, text, secs, e, w)
+            errs += e + [x for x in w if 'не в разделе' in x[1] or 'короткий' in x[1]]
+            if len(re.sub(r'[{}]', '', text)) > 180:
+                errs.append((n, 'тезис заставки длиннее 180 знаков — не поместится'))
+            if sentence_count(text) > 3:
+                errs.append((n, 'тезис заставки — 1–3 предложения'))
+            scenes.append({'ref': ref, 'kicker': kicker, 'text': text})
+    if len(scenes) != SPLASH_N:
+        errs.append((0, f'сцен должно быть {SPLASH_N}, а их {len(scenes)}'))
+    return scenes, errs
+
+
 def check_file(path, expect=None, quiet=False):
     theses, qs, errs = parse(path)
     warns = []
