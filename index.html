@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-17·b1706a2c">
+<meta name="app-build" content="2026-12-17·bb8d66aa">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)">
@@ -468,6 +468,17 @@ html.splash-on, html.splash-on body { overflow: hidden; }
   .sp-sub { font-size: 18px; margin-top: 8px; }
   .sp-kicker { font-size: 15px; margin-bottom: 20px; }
   .sp-hint { font-size: 17px; }
+}
+/* маленькие телефоны стоя (iPhone SE первого поколения, 320×568): всё плотнее, рисунок меньше */
+@media (max-height: 620px) and (orientation: portrait) {
+  .splash { padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 58px); padding-left: 20px; padding-right: 20px; }
+  .sp-kicker { margin-bottom: 8px; }
+  .sp-art { width: min(100%, calc((100vh - 360px) * 1.4545)); min-width: 0; }
+  .sp-thesis { font-size: 17px; line-height: 1.4; margin-top: 12px; }
+  .sp-rule { margin: 14px 0 12px; }
+  .sp-title { font-size: 28px; }
+  .sp-sub { font-size: 14px; margin-top: 4px; }
+  .sp-hint { bottom: calc(env(safe-area-inset-bottom) + 8px); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   /* телефон боком: рисунок слева, слова справа */

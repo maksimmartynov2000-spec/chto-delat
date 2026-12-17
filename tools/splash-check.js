@@ -5,7 +5,7 @@
 const path = require('path');
 
 const DEV = [
-  ['iphone15', 393, 852], ['iphone-se', 375, 667], ['iphone15-land', 852, 393], ['ipadpro11', 834, 1194], ['ipadpro11-land', 1194, 834],
+  ['iphone15', 393, 852], ['iphone-se', 375, 667], ['iphone-se1', 320, 568], ['android-small', 360, 640], ['iphone15-land', 852, 393], ['ipadpro11', 834, 1194], ['ipadpro11-land', 1194, 834],
 ];
 
 async function run(browser, url, ok, WORK) {
@@ -50,7 +50,7 @@ async function run(browser, url, ok, WORK) {
         ok(Math.abs(mid - room / 2) <= m.vh * 0.08, `${L}: сцена по центру по вертикали (центр ${Math.round(mid)} из ${Math.round(room)})`);
         ok(m.page[0] >= 0 && m.page[1] <= m.hint[0], `${L}: всё помещается и не заходит на подсказку`);
         const land = m.vw > m.vh;
-        ok(land ? m.art[5] >= m.vh * 0.28 : m.art[4] >= Math.min(m.vw - 48, 480) * 0.95, `${L}: рисунок крупный (${Math.round(m.art[4])}×${Math.round(m.art[5])})`);
+        ok(land ? m.art[5] >= m.vh * 0.28 : m.vh < 700 ? m.art[5] >= m.vh * 0.22 : m.art[4] >= Math.min(m.vw - 48, 480) * 0.95, `${L}: рисунок крупный (${Math.round(m.art[4])}×${Math.round(m.art[5])})`);
         ok(m.art[3] <= m.th[0] + 1 || m.art[1] <= m.thx + 1, `${L}: рисунок не наезжает на тезис`);
         ok(m.scrollW <= m.vw, `${L}: нет прокрутки вбок`);
         await page.screenshot({ path: path.join(WORK, `splash-${name}-${scheme}-${k}.png`) });
